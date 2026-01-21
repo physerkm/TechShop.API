@@ -1,0 +1,34 @@
+version: '3.8'
+
+services:
+  # 1. HİZMET: VERİTABANI (PostgreSQL)
+  techshop-db:
+    image: postgres:16
+    container_name: techshop_postgres_container
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: Password123!
+      POSTGRES_DB: TechShopDb
+    ports:
+      - "5433:5432" # Dışarıdan erişmek istersen diye
+    volumes:
+      - postgres_data_final:/var/lib/postgresql/data # Veriler kaybolmasın diye
+
+  # 2. HİZMET: BİZİM API
+  techshop-api:
+    build: .
+    container_name: techshop_api_container
+    ports:
+      - "8080:8080" # Tarayıcıdan 8080 ile gireceğiz
+    depends_on:
+      - techshop-db # DB açılmadan API açılmasın
+    volumes:
+      - ./Logs:/app/Logs # Container içindeki logları bilgisayarında gör!
+    environment:
+      # DİKKAT: Docker içinde "localhost" yazarsan API kendi kendini arar.
+      # Veritabanına ulaşmak için servis adını (techshop-db) kullanmalıyız.
+      - ConnectionStrings__DefaultConnection=Host=techshop-db;Port=5432;Database=TechShopDb;Username=admin;Password=Password123!;
+      - JwtSettings__SecretKey=bu-cok-daha-uzun-ve-guvenli-bir-anahtar-olmali-cunku-hmacsha512-bunu-istiyor-lutfen-bunu-kullanin
+
+volumes:
+  postgres_data_final:
